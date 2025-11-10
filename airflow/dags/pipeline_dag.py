@@ -32,6 +32,7 @@ def scan_files_task():
     """Scan for new files and check duplicates"""
     new_files = scan_and_dedupe(cfg)
     log_info(f"Found {len(new_files)} new files to process")
+    
     return len(new_files)
 
 def process_files_task():
@@ -58,6 +59,7 @@ def process_files_task():
         # Save chunks
         save_chunks(chunks, file_path, cfg)
         total_chunks += len(chunks)
+    log_info("Pipeline DAG setup complete.")
     
     log_info(f"Pipeline complete! Total chunks: {total_chunks} ✅")
 
@@ -92,6 +94,9 @@ with DAG(
         task_id="pipeline_summary",
         bash_command="echo 'Pipeline completed!' && ls /opt/airflow/data/processed_chunks | wc -l"
     )
+
+    # All done
+    
 
     # Define task flow: setup → scan → process → summary
     setup_environment_task >> scan_new_files >> process_documents >> pipeline_summary
