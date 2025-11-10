@@ -1,0 +1,7 @@
+src_dir: "data/raw"
+out_dir: "data/processed_chunks"
+logs_dir: "logs"
+manifest: "logs/manifest.csv"
+logfile: "logs/ingest.log"
+chunk_size_chars: 500
+allowed_extensions: [".pdf", ".txt", ".csv", ".xlsx", ".docx",".md"]

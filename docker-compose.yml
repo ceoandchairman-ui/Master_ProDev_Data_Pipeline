@@ -1,0 +1,46 @@
+version: '3'
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.6.3
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+    AIRFLOW_HOME: /opt/airflow
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags      # your DAGs folder
+    - ./logs:/opt/airflow/logs              # airflow logs
+    - ./scripts:/opt/airflow/scripts        # our python code
+    - ./data:/opt/airflow/data              # data folder
+    - ./config.yaml:/opt/airflow/config.yaml
+    - ./pipeline.py:/opt/airflow/pipeline.py # main pipeline script
+    - airflow_db:/opt/airflow              # persistent database
+  user: "50000:0"
+
+services:
+  airflow-init:
+    <<: *airflow-common
+    container_name: airflow_init
+    entrypoint: >
+      bash -c "airflow db init &&
+               airflow users create -u admin -p admin -f Data -l Eng -r Admin -e admin@example.com"
+
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: airflow_webserver
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    command: webserver
+    ports:
+      - "8080:8080"
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow_scheduler
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    command: scheduler
+
+volumes:
+  airflow_db:
